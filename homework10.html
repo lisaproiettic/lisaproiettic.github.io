@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Homework 10 - Poisson Process, Cauchy-Schwarz and Parabolic Regression</title>
+
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                line-height: 1.6;
+                margin: 40px auto;
+                max-width: 1000px;
+                background-color: #eddefa;
+                color: #333;
+                padding: 0 20px;
+            }
+
+            header {
+                border-bottom: 2px solid #5b21b6;
+                padding-bottom: 10px;
+                margin-bottom: 30px;
+            }
+
+            header h1 {
+                color: #5b21b6;
+                margin-bottom: 5px;
+            }
+
+            header p {
+                color: #555;
+                margin-top: 0;
+            }
+
+            .card {
+                background: #fff;
+                padding: 25px;
+                border-radius: 8px;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+                margin-bottom: 25px;
+            }
+
+            .card h2 {
+                color: #5b21b6;
+                margin-top: 0;
+                border-bottom: 1px solid #eee;
+                padding-bottom: 8px;
+            }
+
+            .card h3 {
+                color: #444;
+            }
+
+            .btn {
+                display: inline-block;
+                background: #5b21b6;
+                color: #fff;
+                padding: 9px 14px;
+                text-decoration: none;
+                border: 0;
+                border-radius: 4px;
+                margin: 6px 6px 6px 0;
+                cursor: pointer;
+                font-size: 14px;
+            }
+
+            .btn:hover {
+                background: #6d28d9;
+            }
+
+            .btn:focus-visible,
+            input:focus-visible,
+            select:focus-visible,
+            textarea:focus-visible {
+                outline: 3px solid #a78bfa;
+                outline-offset: 2px;
+            }
+
+            code {
+                background: #eef2f7;
+                padding: 2px 6px;
+                border-radius: 4px;
+                color: #5b21b6;
+            }
+
+            .controls label {
+                display: inline-block;
+                margin: 8px 6px 8px 0;
+                font-weight: bold;
+                font-size: 14px;
+            }
+
+            input,
+            select,
+            textarea {
+                font: inherit;
+                padding: 5px 8px;
+                border: 1px solid #cbd5e1;
+                border-radius: 4px;
+                margin-right: 14px;
+            }
+
+            textarea {
+                width: 100%;
+                box-sizing: border-box;
+                font-family: 'Courier New', monospace;
+                font-size: 13px;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            table {
+                border-collapse: collapse;
+                margin: 12px 0;
+                width: 100%;
+            }
+
+            th, td {
+                border: 1px solid #e2e8f0;
+                padding: 6px 10px;
+                text-align: center;
+                font-size: 13px;
+            }
+
+            th {
+                background: #5b21b6;
+                color: #fff;
+            }
+
+            td.l {
+                text-align: left;
+            }
+
+            tr:nth-child(even) {
+                background: #f8fafc;
+            }
+
+            canvas {
+                width: 100%;
+                max-width: 700px;
+                height: auto;
+                background: #faf7ff;
+                border: 1px solid #ddd6fe;
+                border-radius: 6px;
+            }
+
+            .grid2 {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .proof {
+                background: #eef2f7;
+                border-left: 4px solid #5b21b6;
+                padding: 12px 18px;
+                border-radius: 4px;
+                margin: 14px 0;
+            }
+
+            @media (max-width: 760px) {
+                .grid2 { grid-template-columns: 1fr; }
+            }
+        </style>
+    </head>
+    <body>
+
+        <header>
+            <h1>Homework 10: Poisson Process, Cauchy–Schwarz and Parabolic Regression</h1>
+            <p>Exercise 1: simulation and proofs for the Poisson process; Cauchy–Schwarz and Hölder inequalities. Exercise 2: quadratic regression and R²</p>
+            <a href="index.html" class="btn">← Back to Index</a>
+        </header>
+
+        <!-- ================= EXERCISE 1 ================= -->
+        <div class="card">
+            <h2>Exercise 1: The Poisson Process</h2>
+
+            <h3>1.1 Definition and theoretical results</h3>
+            <p>A <strong>Poisson process with rate λ &gt; 0</strong> is a counting process N(t), t ≥ 0 (the number of arrivals in [0, t]) such that: (i) N(0) = 0; (ii) it has <em>independent increments</em> (the numbers of arrivals in disjoint intervals are independent); (iii) for s &lt; t, <code>N(t) − N(s) ~ Poisson(λ(t − s))</code>. Let S<sub>n</sub> be the time of the n-th arrival and T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub> (S₀ = 0) the interarrival times, so S<sub>n</sub> = T₁ + … + T<sub>n</sub>.</p>
+
+            <div class="proof">
+                <strong>Theorem 1.</strong> T₁, T₂, … are independent and identically distributed with law Exp(λ): <code>P(T<sub>n</sub> &gt; t) = e<sup>−λt</sup></code>, density <code>λe<sup>−λt</sup></code>, mean 1/λ and variance 1/λ².
+            </div>
+            <p><strong>Proof.</strong> The first arrival occurs after t exactly when there are no arrivals in [0, t]: <code>{T₁ &gt; t} = {N(t) = 0}</code>, so <code>P(T₁ &gt; t) = e<sup>−λt</sup></code> (Poisson(λt) at 0): T₁ ~ Exp(λ). For T₂, fix s and condition on {T₁ = s}. This event depends only on the process in [0, s]. Since <code>{T₂ &gt; t} = {N(s + t) − N(s) = 0}</code> is determined by the increment on (s, s + t], which is independent of the past and Poisson(λt),
+            <code>P(T₂ &gt; t | T₁ = s) = e<sup>−λt</sup></code> for every s. The conditional law does not depend on s, so T₂ is independent of T₁ and Exp(λ). The same argument applied at the arrival time S<sub>n−1</sub> (the process "starts afresh" after each arrival, by independence of increments) gives the result for every n by induction. ∎</p>
+            <p><strong>Lack of memory.</strong> For T ~ Exp(λ), <code>P(T &gt; s + t | T &gt; s) = e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> = P(T &gt; t)</code>: the time already waited gives no information about the remaining wait. It is the only continuous law with this property, and it is the reason why a process with independent increments has exponential interarrivals.</p>
+
+            <div class="proof">
+                <strong>Theorem 2.</strong> The arrival time S<sub>n</sub> has an Erlang (Gamma(n, λ)) law, with density <code>f<sub>n</sub>(t) = λⁿ tⁿ⁻¹ e<sup>−λt</sup>/(n − 1)!</code> for t &gt; 0, mean n/λ and variance n/λ².
+            </div>
+            <p><strong>Proof 1 (moment generating function).</strong> For θ &lt; λ, <code>E[e<sup>θT</sup>] = ∫ λe<sup>−(λ−θ)t</sup>dt = λ/(λ − θ)</code>. By independence, <code>E[e<sup>θS<sub>n</sub></sup>] = (λ/(λ − θ))ⁿ</code>, the mgf of Gamma(n, λ); mgf's determine the law. Mean and variance add: n/λ and n/λ².</p>
+            <p><strong>Proof 2 (counting).</strong> The n-th arrival has occurred by time t if and only if at least n arrivals occurred: <code>{S<sub>n</sub> ≤ t} = {N(t) ≥ n}</code>. Hence <code>F<sub>n</sub>(t) = Σ<sub>j≥n</sub> e<sup>−λt</sup>(λt)<sup>j</sup>/j!</code>. Differentiating each term, <code>d/dt [e<sup>−λt</sup>(λt)<sup>j</sup>/j!] = λe<sup>−λt</sup>[(λt)<sup>j−1</sup>/(j−1)! − (λt)<sup>j</sup>/j!]</code>, the sum over j ≥ n telescopes and leaves <code>f<sub>n</sub>(t) = λe<sup>−λt</sup>(λt)<sup>n−1</sup>/(n − 1)!</code>. ∎ Equivalently <code>F<sub>n</sub>(t) = 1 − e<sup>−λt</sup> Σ<sub>j=0</sub><sup>n−1</sup> (λt)<sup>j</sup>/j!</code>, which is used below for the Kolmogorov–Smirnov test.</p>
+
+            <div class="proof">
+                <strong>Theorem 3 (the construction used in the simulation).</strong> If T₁, T₂, … are i.i.d. Exp(λ) and N(t) = max{n : S<sub>n</sub> ≤ t}, then N(t) ~ Poisson(λt) (and N has independent increments, so it is a Poisson process).
+            </div>
+            <p><strong>Proof.</strong> <code>P(N(t) = n) = P(S<sub>n</sub> ≤ t &lt; S<sub>n+1</sub>) = F<sub>n</sub>(t) − F<sub>n+1</sub>(t) = e<sup>−λt</sup>(λt)<sup>n</sup>/n!</code> by the formula above (the two sums differ by the single term j = n). Independence of the increments follows from the lack of memory: after any time s the remaining wait for the next arrival is again Exp(λ), independent of what happened before s. ∎ So simulating a Poisson process amounts to summing independent exponential variables, which can be generated by inversion, T = −ln(U)/λ (see the thesis on random variate generation).</p>
+            <p><strong>Remark (not required).</strong> Given N(T) = n, the n arrival times in [0, T] are distributed as the order statistics of n independent uniform variables on [0, T]; in particular E[S<sub>k</sub> | N(T) = n] = kT/(n + 1).</p>
+
+            <h3>1.2 Simulation and comparison</h3>
+            <p>Each of the m processes is built by summing independent Exp(λ) variables (Theorem 3). For an unbiased comparison the interarrival sample is made of the <em>first 10</em> interarrival times of every process (a fixed index, not "those that fit in [0, T]", which would favour short intervals), and the arrival-time samples are S₁, …, S₅.</p>
+            <div class="controls">
+                <label for="lam">Rate λ</label>
+                <input id="lam" type="number" min="0.1" max="20" step="0.1" value="2" style="width:70px">
+                <label for="T">Horizon T</label>
+                <input id="T" type="number" min="1" max="100" step="1" value="10" style="width:70px">
+                <label for="m">Processes m</label>
+                <select id="m"><option>500</option><option>1000</option><option selected>2000</option><option>5000</option></select>
+                <label for="kk">Arrival k</label>
+                <select id="kk"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+                <button class="btn" id="b-sim">Simulate</button>
+            </div>
+            <p id="sim-info"></p>
+            <h4>One sample path</h4>
+            <canvas id="cv-path" width="700" height="240"></canvas>
+            <div class="grid2">
+                <div><h4>Interarrival times vs Exp(λ)</h4><canvas id="cv-inter" width="460" height="300"></canvas></div>
+                <div><h4>Arrival time S<sub>k</sub> vs Erlang(k, λ)</h4><canvas id="cv-arr" width="460" height="300"></canvas></div>
+            </div>
+            <h4>Interarrival times</h4>
+            <div class="table-wrap"><table id="t-inter"></table></div>
+            <h4>Arrival times</h4>
+            <div class="table-wrap"><table id="t-arr"></table></div>
+            <h4>Number of arrivals in [0, T]</h4>
+            <div class="grid2">
+                <div><canvas id="cv-pois" width="460" height="300"></canvas></div>
+                <div class="table-wrap"><table id="t-cnt"></table></div>
+            </div>
+            <p>The p-values are those of the Kolmogorov–Smirnov test against the theoretical distribution (asymptotic approximation): large values mean no evidence against the theory. The index of dispersion Var/mean of the counts must be 1 for a Poisson variable, and the correlation between the counts in [0, T/2] and (T/2, T] must be 0 (independent increments).</p>
+            <div class="controls">
+                <label for="ms">Memorylessness: s</label>
+                <input id="ms" type="number" min="0" step="0.1" value="0.5" style="width:70px">
+                <label for="mt">t</label>
+                <input id="mt" type="number" min="0.01" step="0.1" value="0.5" style="width:70px">
+            </div>
+            <div class="table-wrap"><table id="t-mem"></table></div>
+        </div>
+
+        <!-- ================= 1.B ================= -->
+        <div class="card">
+            <h2>Exercise 1.B: Cauchy–Schwarz and Hölder Inequalities</h2>
+            <div class="proof"><strong>Theorem (Cauchy–Schwarz).</strong> For x, y ∈ ℝⁿ, <code>|x·y| ≤ ‖x‖ ‖y‖</code>, with equality if and only if x and y are linearly dependent.</div>
+            <p><strong>Proof.</strong> If y = 0 both sides are 0. Otherwise, for every real t,
+            <code>0 ≤ ‖x − t y‖² = ‖x‖² − 2t (x·y) + t²‖y‖²</code>. This is a quadratic in t that is never negative; choose its minimiser <code>t = (x·y)/‖y‖²</code>:
+            <code>0 ≤ ‖x‖² − (x·y)²/‖y‖²</code>, i.e. <code>(x·y)² ≤ ‖x‖²‖y‖²</code>. Equality holds iff ‖x − ty‖ = 0, i.e. x = ty. ∎ (Equivalent argument: the discriminant of the quadratic must be ≤ 0.)</p>
+            <p><strong>Use for the correlation coefficient.</strong> Take u<sub>i</sub> = x<sub>i</sub> − x̄ and v<sub>i</sub> = y<sub>i</sub> − ȳ. Then S<sub>xy</sub> = u·v, S<sub>xx</sub> = ‖u‖², S<sub>yy</sub> = ‖v‖², and Cauchy–Schwarz gives <code>|S<sub>xy</sub>| ≤ √(S<sub>xx</sub> S<sub>yy</sub>)</code>, i.e. <code>−1 ≤ r ≤ 1</code>, so that normalising the covariance gives a number between −1 and 1. Equality, |r| = 1, holds iff v = t u, i.e. y − ȳ = t(x − x̄): all the points lie on a line. For random variables, the same holds for the inner product E[XY]: <code>|Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub></code>.</p>
+
+            <div class="proof"><strong>Theorem (Hölder).</strong> Let p, q &gt; 1 with 1/p + 1/q = 1. Then <code>Σ|x<sub>i</sub>y<sub>i</sub>| ≤ (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> (Σ|y<sub>i</sub>|<sup>q</sup>)<sup>1/q</sup></code>, and for random variables <code>E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup> (E|Y|<sup>q</sup>)<sup>1/q</sup></code>. For p = q = 2 it is Cauchy–Schwarz.</div>
+            <p><strong>Proof.</strong> <em>Young's inequality:</em> for a, b ≥ 0, <code>ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</code>. (For a, b &gt; 0, by concavity of the logarithm, <code>ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p) ln a<sup>p</sup> + (1/q) ln b<sup>q</sup> = ln(ab)</code>.) Now, if ‖x‖<sub>p</sub> and ‖y‖<sub>q</sub> are non-zero, put a<sub>i</sub> = |x<sub>i</sub>|/‖x‖<sub>p</sub> and b<sub>i</sub> = |y<sub>i</sub>|/‖y‖<sub>q</sub> and sum Young's inequality over i:
+            <code>Σ a<sub>i</sub>b<sub>i</sub> ≤ (1/p)Σ a<sub>i</sub><sup>p</sup> + (1/q)Σ b<sub>i</sub><sup>q</sup> = 1/p + 1/q = 1</code>. Multiplying by ‖x‖<sub>p</sub>‖y‖<sub>q</sub> gives the claim; the expectation version is identical with integrals. ∎ Equality holds iff |x<sub>i</sub>|<sup>p</sup> and |y<sub>i</sub>|<sup>q</sup> are proportional.</p>
+
+            <h3>Numerical check</h3>
+            <div class="controls">
+                <label for="cs-n">Dimension n</label>
+                <input id="cs-n" type="number" min="2" max="1000" value="10" style="width:70px">
+                <label for="cs-p">Hölder exponent p</label>
+                <input id="cs-p" type="number" min="1.1" max="20" step="0.1" value="3" style="width:70px">
+                <button class="btn" id="b-cs">New random vectors</button>
+            </div>
+            <div class="table-wrap"><table id="t-cs"></table></div>
+        </div>
+
+        <!-- ================= EXERCISE 2 THEORY ================= -->
+        <div class="card">
+            <h2>Exercise 2: Regression with a Parabola and the Coefficient of Determination</h2>
+
+            <h3>2.1 The model and its solution</h3>
+            <p>Fit <code>ŷ = a + b·x + c·x²</code> by minimising <code>S(a, b, c) = Σ (yᵢ − a − b xᵢ − c xᵢ²)²</code>. Setting the three partial derivatives to zero gives the <strong>normal equations</strong>:</p>
+            <div class="proof">
+                <code>Σy = n·a + b Σx + c Σx²</code><br>
+                <code>Σxy = a Σx + b Σx² + c Σx³</code><br>
+                <code>Σx²y = a Σx² + b Σx³ + c Σx⁴</code>
+            </div>
+            <p>In matrix form (XᵀX)β = Xᵀy with X = [1, x, x²], β = (a, b, c)ᵀ. If there are at least three distinct values of x the columns of X are linearly independent, XᵀX is positive definite and the solution β̂ = (XᵀX)⁻¹Xᵀy is unique and is the minimum. Geometrically ŷ is the orthogonal projection of y onto the space spanned by 1, x and x², so the residuals e = y − ŷ satisfy <code>Σe = Σxe = Σx²e = 0</code>. The matrix XᵀX becomes ill-conditioned when x has large values (powers up to x⁴ appear), so the program solves the system on the standardised variable u = (x − x̄)/s, which gives the same fitted curve, and converts back to a, b, c.</p>
+
+            <h3>2.2 The coefficient of determination</h3>
+            <p>Let SST = Σ(yᵢ − ȳ)², SSE = Σeᵢ² and SSR = Σ(ŷᵢ − ȳ)². Since e is orthogonal to the constant and to x, x² (hence to ŷ − ȳ, a combination of them), Pythagoras gives <code>SST = SSR + SSE</code>, and</p>
+            <div class="proof"><code>R² = SSR/SST = 1 − SSE/SST ∈ [0, 1]</code>: the fraction of the variance of y explained by the model.</div>
+
+            <h3>2.3 Differences from the linear case</h3>
+            <ul>
+                <li><strong>No single r.</strong> In the straight-line case R² = r²<sub>xy</sub>, with r carrying a sign (direction). With a parabola there are two regressors and no sign: the natural analogue of |r| is the multiple correlation coefficient R = r(y, ŷ).</li>
+                <li><strong>Always R² = r²(y, ŷ).</strong> Because e ⟂ (ŷ − ȳ), Cov(y, ŷ) = Cov(ŷ + e, ŷ) = Var(ŷ), so r(y, ŷ)² = Var(ŷ)²/(Var(y)Var(ŷ)) = Var(ŷ)/Var(y) = SSR/SST = R². This is true for the line, the parabola and every least-squares model that contains an intercept (and is linear in the parameters).</li>
+                <li><strong>R² never decreases when adding terms.</strong> The line is the special case c = 0 of the parabola, and the minimum over a larger set cannot be larger: SSE<sub>quad</sub> ≤ SSE<sub>lin</sub>, so R²<sub>quad</sub> ≥ R²<sub>lin</sub>. A higher R² therefore does not by itself prove the parabola is better: one uses the <em>adjusted</em> R², <code>1 − (1 − R²)(n − 1)/(n − k − 1)</code> (k regressors), or the F test of the nested models, <code>F = (SSE<sub>lin</sub> − SSE<sub>quad</sub>)/(SSE<sub>quad</sub>/(n − 3))</code> with (1, n − 3) degrees of freedom. At the extreme, a polynomial of degree n − 1 passes through all points and has R² = 1 (overfitting).</li>
+                <li><strong>R² can be 0 for the line and 1 for the parabola:</strong> y = x² on a symmetric range has r<sub>xy</sub> = 0 although y is a function of x.</li>
+            </ul>
+
+            <h3>2.4 When does R² of the parabola coincide with r²<sub>xy</sub>?</h3>
+            <p>Let r₁ = r(y, x), r₂ = r(y, x²), r₁₂ = r(x, x²). Solving the normal equations in correlation form gives</p>
+            <div class="proof">
+                <code>R² = (r₁² + r₂² − 2 r₁ r₂ r₁₂) / (1 − r₁₂²) = r₁² + (1 − r₁²)·ρ²</code>, where <code>ρ = (r₂ − r₁r₁₂)/√((1 − r₁²)(1 − r₁₂²))</code> is the partial correlation of y and x² given x.
+            </div>
+            <p><em>Proof of the second form (Frisch–Waugh–Lovell).</em> Remove the linear effect of x from both y and w = x²: y* = y − ŷ<sub>lin</sub> and w* = w − ŵ<sub>lin</sub>. The coefficient of x² in the parabola is ĉ = S<sub>y*w*</sub>/S<sub>w*w*</sub> and the reduction in squared error obtained by adding x² is S<sub>y*w*</sub>²/S<sub>w*w*</sub> = ρ² S<sub>y*y*</sub>, with S<sub>y*y*</sub> = SST(1 − r₁²) the residual sum of squares of the line. So SSR<sub>quad</sub> = SST r₁² + ρ² SST(1 − r₁²). ∎</p>
+            <ul>
+                <li><strong>R²<sub>quad</sub> = r²<sub>xy</sub> if and only if ρ = 0</strong>, i.e. r₂ = r₁r₁₂, i.e. the fitted coefficient of x² is ĉ = 0: the quadratic term adds nothing to the line. Otherwise R²<sub>quad</sub> &gt; r²<sub>xy</sub>.</li>
+                <li><strong>If x and x² are uncorrelated</strong> (r₁₂ = 0; this happens when the centred x has zero third central moment, for example a design symmetric around its mean; the fitted curve is invariant under centring of x), then <code>R² = r₁² + r₂²</code>: the contributions of the two regressors simply add up.</li>
+                <li>In general (r₁₂ ≠ 0) the contributions overlap and R² is <em>not</em> r₁² + r₂²; when r₁₂ is large (positive x, typical case) r₁² + r₂² can even exceed 1.</li>
+                <li><strong>Definitions matter.</strong> The equality R² = 1 − SSE/SST = r²(y, ŷ) needs an intercept and a model linear in the parameters. Without an intercept, or for non-linear models, the two quantities differ and R² can even be negative.</li>
+            </ul>
+        </div>
+
+        <!-- ================= EXERCISE 2 COMPUTATION ================= -->
+        <div class="card">
+            <h2>Exercise 2: Computation</h2>
+            <div class="controls">
+                <label for="ds2">Dataset</label>
+                <select id="ds2">
+                    <option value="an2" selected>Anscombe II (curved)</option>
+                    <option value="sym">Synthetic, symmetric x (r₁₂ = 0)</option>
+                    <option value="skew">Synthetic, positive x (r₁₂ large)</option>
+                    <option value="pure">Perfect parabola y = x² (r = 0)</option>
+                    <option value="gen">Generated (parameters below)</option>
+                    <option value="custom">Custom data (below)</option>
+                </select>
+                <label for="resid2">Show residuals</label>
+                <select id="resid2"><option value="none">none</option><option value="quad">of the parabola</option></select>
+            </div>
+            <div class="controls">
+                <label for="gn2">n</label><input id="gn2" type="number" min="5" max="1000" value="40" style="width:70px">
+                <label for="ga">a</label><input id="ga" type="number" step="0.1" value="1" style="width:65px">
+                <label for="gb">b</label><input id="gb" type="number" step="0.1" value="2" style="width:65px">
+                <label for="gc">c</label><input id="gc" type="number" step="0.05" value="-0.15" style="width:65px">
+                <label for="gs">noise σ</label><input id="gs" type="number" min="0" step="0.1" value="1" style="width:65px">
+            </div>
+            <p>"Generated" draws x uniformly in [0, 10] and y = a + b x + c x² + noise (a new sample each run). The Anscombe II data are a classical curved set. The other synthetic sets are generated with a fixed seed. For your own data paste one pair <code>x, y</code> per line:</p>
+            <textarea id="raw2" rows="4">0, 1.2
+1, 2.9
+2, 3.1
+3, 2.4
+4, 0.2
+5, -3.1</textarea>
+            <label><input type="checkbox" id="hdr2"> first row is a header</label>
+            <button class="btn" id="b-run2">Compute</button>
+            <p id="ds-info2"></p>
+
+            <canvas id="cv2" width="720" height="420"></canvas>
+            <p>Red: straight line. Purple: parabola. Black ring: point of means.</p>
+
+            <h3>Fitted models</h3>
+            <div class="table-wrap"><table id="t-fit"></table></div>
+            <h3>R² against the square of the Pearson coefficient</h3>
+            <div class="table-wrap"><table id="t-r2"></table></div>
+            <h3>Checks</h3>
+            <div class="table-wrap"><table id="t-chk"></table></div>
+            <p id="comment2"></p>
+        </div>
+
+        <!-- ================= CONCLUSIONS ================= -->
+        <div class="card">
+            <h2>Conclusions</h2>
+            <ul>
+                <li>A Poisson process has i.i.d. exponential interarrival times, Erlang arrival times and Poisson counts; the three results are consequences of independent increments and the lack of memory of the exponential, and they are confirmed by the simulation.</li>
+                <li>Cauchy–Schwarz is what makes |r| ≤ 1 and gives the equality case (exact linear relation); Hölder generalises it to p ≠ 2.</li>
+                <li>For the parabola R² = SSR/SST = r²(y, ŷ) still holds, but it no longer equals r²<sub>xy</sub>: R²<sub>quad</sub> ≥ r²<sub>xy</sub> with equality exactly when the quadratic coefficient is zero (partial correlation of y and x² given x equal to zero). When x and x² are uncorrelated the two contributions add up. Because R² increases whenever a term is added, the adjusted R² or the F test should be used to decide whether the extra term is worth keeping.</li>
+            </ul>
+        </div>
+
+        <script>
+            const $ = id => document.getElementById(id);
+            const g = x => !isFinite(x) ? String(x) : x === 0 ? '0' : (Math.abs(x) < 1e-3 || Math.abs(x) >= 1e6) ? x.toExponential(3) : String(+x.toPrecision(5));
+
+            function table(id, head, rows) {
+                $(id).innerHTML = '<thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+                    rows.map(r => '<tr>' + r.map((c, k) => `<td class="${k === 0 ? 'l' : ''}">${c}</td>`).join('') + '</tr>').join('') + '</tbody>';
+            }
+
+            const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+            const vari = a => { const m = mean(a); return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1); };
+            const corr = (a, b) => {
+                const ma = mean(a), mb = mean(b);
+                let sab = 0, saa = 0, sbb = 0;
+                for (let i = 0; i < a.length; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; }
+                return sab / Math.sqrt(saa * sbb);
+            };
+
+            /* ---------- special function for the F-test p-value ---------- */
+            function lgamma(x) {
+                const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+                if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+                x -= 1;
+                let a = c[0];
+                const t = x + 7.5;
+                for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+                return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+            }
+
+            function betacf(a, b, x) {
+                const tiny = 1e-300, qab = a + b, qap = a + 1, qam = a - 1;
+                let c = 1, d = 1 - qab * x / qap;
+                if (Math.abs(d) < tiny) d = tiny;
+                d = 1 / d;
+                let h = d;
+                for (let m = 1; m <= 300; m++) {
+                    const m2 = 2 * m;
+                    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+                    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny;
+                    c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny;
+                    d = 1 / d; h *= d * c;
+                    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+                    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny;
+                    c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny;
+                    d = 1 / d;
+                    const del = d * c;
+                    h *= del;
+                    if (Math.abs(del - 1) < 3e-14) break;
+                }
+                return h;
+            }
+
+            function betaCdf(x, a, b) {
+                if (x <= 0) return 0;
+                if (x >= 1) return 1;
+                const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+                return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+            }
+
+            /* ================== EXERCISE 1: Poisson process ================== */
+            const K_INTER = 10;
+            const erlangCdf = (k, lam, t) => {
+                if (t <= 0) return 0;
+                let term = 1, sum = 1;
+                for (let j = 1; j < k; j++) { term *= lam * t / j; sum += term; }
+                return 1 - Math.exp(-lam * t) * sum;
+            };
+            const erlangPdf = (k, lam, t) => {
+                if (t <= 0) return 0;
+                let f = 1;
+                for (let j = 2; j < k; j++) f *= j;
+                return Math.pow(lam, k) * Math.pow(t, k - 1) * Math.exp(-lam * t) / f;
+            };
+
+            function ksStat(sample, cdf) {
+                const a = Float64Array.from(sample).sort();
+                const n = a.length;
+                let d = 0;
+                for (let i = 0; i < n; i++) {
+                    const F = cdf(a[i]);
+                    d = Math.max(d, Math.abs((i + 1) / n - F), Math.abs(i / n - F));
+                }
+                return d;
+            }
+
+            function ksP(d, n) {
+                const z = (Math.sqrt(n) + 0.12 + 0.11 / Math.sqrt(n)) * d;
+                if (z < 0.27) return 1;
+                let s = 0;
+                for (let j = 1; j <= 100; j++) s += 2 * (j % 2 ? 1 : -1) * Math.exp(-2 * j * j * z * z);
+                return Math.min(1, Math.max(0, s));
+            }
+
+            let SIM = null;
+
+            function simulate(lam, T, m) {
+                const inter = [], S = [[], [], [], [], []], NT = [], N1 = [], N2 = [];
+                let path = [];
+                for (let r = 0; r < m; r++) {
+                    let t = 0, idx = 0, n = 0, n1 = 0, n2 = 0;
+                    const arr = [];
+                    for (;;) {
+                        const x = -Math.log(1 - Math.random()) / lam;
+                        idx++;
+                        t += x;
+                        if (idx <= K_INTER) inter.push(x);
+                        if (idx <= 5) S[idx - 1].push(t);
+                        if (t <= T) { n++; arr.push(t); if (t <= T / 2) n1++; else n2++; }
+                        if (t > T && idx >= K_INTER) break;
+                    }
+                    NT.push(n); N1.push(n1); N2.push(n2);
+                    if (r === 0) path = arr;
+                }
+                return { inter, S, NT, N1, N2, path };
+            }
+
+            function drawPath(cv, path, T) {
+                const ctx = cv.getContext('2d');
+                const W = cv.width, H = cv.height, L = 40, R = 12, Tp = 14, B = 28;
+                const nmax = Math.max(path.length, 1);
+                const X = v => L + v / T * (W - L - R), Y = v => Tp + (1 - v / nmax) * (H - Tp - B);
+                ctx.clearRect(0, 0, W, H);
+                ctx.font = '11px Arial'; ctx.fillStyle = '#6b5a8f'; ctx.strokeStyle = '#e9e1fb'; ctx.textAlign = 'center';
+                for (let k = 0; k <= 5; k++) {
+                    const tv = T * k / 5;
+                    ctx.beginPath(); ctx.moveTo(X(tv), Tp); ctx.lineTo(X(tv), H - B); ctx.stroke();
+                    ctx.fillText(g(+tv.toPrecision(3)), X(tv), H - 12);
+                }
+                ctx.textAlign = 'right';
+                for (let k = 0; k <= 4; k++) {
+                    const nv = Math.round(nmax * k / 4);
+                    ctx.beginPath(); ctx.moveTo(L, Y(nv)); ctx.lineTo(W - R, Y(nv)); ctx.stroke();
+                    ctx.fillText(nv, L - 5, Y(nv) + 4);
+                }
+                ctx.strokeStyle = '#5b21b6'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+                path.forEach((t, i) => { ctx.lineTo(X(t), Y(i)); ctx.lineTo(X(t), Y(i + 1)); });
+                ctx.lineTo(X(T), Y(path.length)); ctx.stroke(); ctx.lineWidth = 1;
+                ctx.fillStyle = '#dc2626';
+                path.forEach(t => { ctx.beginPath(); ctx.arc(X(t), H - B, 2.5, 0, 7); ctx.fill(); });
+                ctx.fillStyle = '#334155'; ctx.textAlign = 'left'; ctx.fillText('N(t) and arrival times (red dots)', L + 6, Tp + 8);
+            }
+
+            function histPdf(cv, data, lo, hi, pdf, label) {
+                const ctx = cv.getContext('2d');
+                const W = cv.width, H = cv.height, L = 38, R = 10, T = 18, B = 26, nb = 40;
+                const counts = new Array(nb).fill(0), w = (hi - lo) / nb;
+                data.forEach(v => { if (v >= lo && v < hi) counts[Math.floor((v - lo) / w)]++; });
+                const dens = counts.map(c => c / (data.length * w));
+                let ymax = 0;
+                for (let i = 0; i <= 100; i++) ymax = Math.max(ymax, pdf(lo + (hi - lo) * i / 100));
+                ymax = 1.15 * Math.max(ymax, ...dens);
+                const X = v => L + (v - lo) / (hi - lo) * (W - L - R), Y = v => T + (1 - v / ymax) * (H - T - B);
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#a78bfa';
+                dens.forEach((d, i) => ctx.fillRect(X(lo + i * w), Y(d), X(lo + (i + 1) * w) - X(lo + i * w) - 0.5, H - B - Y(d)));
+                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; ctx.beginPath();
+                for (let i = 0; i <= 200; i++) { const x = lo + (hi - lo) * i / 200; if (i) ctx.lineTo(X(x), Y(pdf(x))); else ctx.moveTo(X(x), Y(pdf(x))); }
+                ctx.stroke(); ctx.lineWidth = 1;
+                ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(L, H - B); ctx.lineTo(W - R, H - B); ctx.stroke();
+                ctx.fillStyle = '#334155'; ctx.font = '11px Arial'; ctx.textAlign = 'left'; ctx.fillText(label, L + 4, 13);
+                ctx.fillText(g(lo), L, H - 8); ctx.textAlign = 'right'; ctx.fillText(g(+hi.toPrecision(3)), W - R, H - 8);
+                ctx.fillText('0', L - 4, H - B + 3); ctx.fillText(g(+ymax.toPrecision(2)), L - 4, T + 8);
+            }
+
+            function drawPoisson(cv, counts, mu) {
+                const ctx = cv.getContext('2d');
+                const W = cv.width, H = cv.height, L = 38, R = 10, T = 18, B = 26;
+                const lo = Math.max(0, Math.floor(mu - 4 * Math.sqrt(mu))), hi = Math.ceil(mu + 4 * Math.sqrt(mu)) + 1;
+                const nb = hi - lo + 1, emp = new Array(nb).fill(0);
+                counts.forEach(c => { if (c >= lo && c <= hi) emp[c - lo]++; });
+                const pmf = k => Math.exp(-mu + k * Math.log(mu) - lgamma(k + 1));
+                const ymax = 1.15 * Math.max(...emp.map(e => e / counts.length), ...Array.from({ length: nb }, (_, i) => pmf(lo + i)));
+                const bw = (W - L - R) / nb, Y = v => T + (1 - v / ymax) * (H - T - B);
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#a78bfa';
+                emp.forEach((e, i) => ctx.fillRect(L + i * bw + 1, Y(e / counts.length), bw - 2, H - B - Y(e / counts.length)));
+                ctx.fillStyle = '#dc2626';
+                for (let i = 0; i < nb; i++) { ctx.beginPath(); ctx.arc(L + (i + 0.5) * bw, Y(pmf(lo + i)), 3.5, 0, 7); ctx.fill(); }
+                ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(L, H - B); ctx.lineTo(W - R, H - B); ctx.stroke();
+                ctx.fillStyle = '#334155'; ctx.font = '11px Arial'; ctx.textAlign = 'left';
+                ctx.fillText('N(T): sample (bars) vs Poisson pmf (dots)', L + 4, 13);
+                ctx.fillText(lo, L, H - 8); ctx.textAlign = 'right'; ctx.fillText(hi, W - R, H - 8);
+            }
+
+            function render1() {
+                if (!SIM) return;
+                const { lam, T, m, d } = SIM;
+                const k = +$('kk').value;
+                drawPath($('cv-path'), d.path, T);
+                histPdf($('cv-inter'), d.inter, 0, 5 / lam, t => lam * Math.exp(-lam * t), 'interarrival times');
+                const sk = d.S[k - 1];
+                histPdf($('cv-arr'), sk, Math.max(0, k / lam - 4 * Math.sqrt(k) / lam), k / lam + 4 * Math.sqrt(k) / lam, t => erlangPdf(k, lam, t), `S${k} (k = ${k})`);
+                drawPoisson($('cv-pois'), d.NT, lam * T);
+
+                const nI = d.inter.length, DI = ksStat(d.inter, t => 1 - Math.exp(-lam * t));
+                table('t-inter', ['n samples', 'mean', 'theory 1/λ', 'variance', 'theory 1/λ²', 'KS D', 'p-value'],
+                    [[nI, g(mean(d.inter)), g(1 / lam), g(vari(d.inter)), g(1 / (lam * lam)), g(DI), g(ksP(DI, nI))]]);
+
+                table('t-arr', ['k', 'mean S_k', 'theory k/λ', 'variance S_k', 'theory k/λ²', 'KS D', 'p-value'],
+                    d.S.map((s, i) => { const kk = i + 1, D = ksStat(s, t => erlangCdf(kk, lam, t)); return [kk, g(mean(s)), g(kk / lam), g(vari(s)), g(kk / (lam * lam)), g(D), g(ksP(D, s.length))]; }));
+
+                const mu = lam * T, vN = vari(d.NT), r12 = corr(d.N1, d.N2);
+                table('t-cnt', ['Quantity', 'Simulation', 'Theory'], [
+                    ['mean of N(T)', g(mean(d.NT)), g(mu)],
+                    ['variance of N(T)', g(vN), g(mu)],
+                    ['Var / mean', g(vN / mean(d.NT)), '1'],
+                    ['mean of N(T/2)', g(mean(d.N1)), g(mu / 2)],
+                    ['corr. of counts in [0, T/2] and (T/2, T]', g(r12), '0']
+                ]);
+                updateMem();
+            }
+
+            function updateMem() {
+                if (!SIM) return;
+                const { lam, d } = SIM;
+                const s = Math.max(0, +$('ms').value || 0), t = Math.max(0.01, +$('mt').value || 0.5);
+                const over = d.inter.filter(x => x > s);
+                const cond = over.filter(x => x > s + t).length / Math.max(1, over.length);
+                const unc = d.inter.filter(x => x > t).length / d.inter.length;
+                table('t-mem', ['Quantity', 'Simulation', 'Theory'], [
+                    [`P(T > ${s + t} | T > ${s})`, g(cond), g(Math.exp(-lam * t))],
+                    [`P(T > ${t})`, g(unc), g(Math.exp(-lam * t))]
+                ]);
+            }
+
+            $('b-sim').onclick = () => {
+                const lam = Math.max(0.1, +$('lam').value || 2), T = Math.max(1, +$('T').value || 10), m = +$('m').value;
+                $('sim-info').innerHTML = '<code>Simulating...</code>';
+                setTimeout(() => {
+                    const t0 = performance.now();
+                    SIM = { lam, T, m, d: simulate(lam, T, m) };
+                    render1();
+                    $('sim-info').innerHTML = `<code>λ = ${lam}, T = ${T}, m = ${m} processes, ${SIM.d.inter.length} interarrival times; computed in ${((performance.now() - t0) / 1000).toFixed(1)} s</code>`;
+                }, 30);
+            };
+            $('kk').onchange = render1;
+            $('ms').oninput = updateMem;
+            $('mt').oninput = updateMem;
+
+            /* ================== EXERCISE 1.B: Cauchy-Schwarz and Hoelder ================== */
+            function checkCS() {
+                const n = Math.max(2, Math.min(1000, +$('cs-n').value || 10)), p = Math.max(1.1, +$('cs-p').value || 3), q = p / (p - 1);
+                const x = Array.from({ length: n }, () => 2 * Math.random() - 1), y = Array.from({ length: n }, () => 2 * Math.random() - 1);
+                const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+                const nrm = (a, r) => Math.pow(a.reduce((s, v) => s + Math.pow(Math.abs(v), r), 0), 1 / r);
+                const row = (label, a, b) => {
+                    const cs = Math.abs(dot(a, b)), csr = nrm(a, 2) * nrm(b, 2);
+                    const h = a.reduce((s, v, i) => s + Math.abs(v * b[i]), 0), hr = nrm(a, p) * nrm(b, q);
+                    return [label, g(cs), g(csr), g(cs / csr), g(h), g(hr), g(h / hr)];
+                };
+                table('t-cs', ['Vectors', '|x·y|', '‖x‖₂‖y‖₂', 'ratio (≤ 1)', 'Σ|xᵢyᵢ|', `‖x‖_p‖y‖_q (p = ${p}, q = ${g(q)})`, 'ratio (≤ 1)'], [
+                    row('random x, y', x, y),
+                    row('y = −2.5·x (Cauchy–Schwarz equality)', x, x.map(v => -2.5 * v)),
+                    row('yᵢ = |xᵢ|^(p−1) (Hölder equality)', x, x.map(v => Math.pow(Math.abs(v), p - 1)))
+                ]);
+            }
+            $('b-cs').onclick = checkCS;
+
+            /* ================== EXERCISE 2: parabolic regression ================== */
+            const AX = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
+            const DS2 = { an2: { name: 'Anscombe II', x: AX, y: [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74] } };
+
+            (function () {
+                let seed = 777;
+                const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+                const noise = () => { let s = -6; for (let i = 0; i < 12; i++) s += rnd(); return s; };
+                const xs = Array.from({ length: 13 }, (_, i) => -3 + 0.5 * i);
+                DS2.sym = { name: 'Synthetic: x symmetric on [−3, 3], y = 2 + 0.5x + 0.8x² + noise', x: xs, y: xs.map(v => +(2 + 0.5 * v + 0.8 * v * v + 1.2 * noise()).toFixed(2)) };
+                const xp = Array.from({ length: 30 }, () => +(10 * rnd()).toFixed(2));
+                DS2.skew = { name: 'Synthetic: x in [0, 10], y = 1 + 2x − 0.15x² + noise', x: xp, y: xp.map(v => +(1 + 2 * v - 0.15 * v * v + noise()).toFixed(2)) };
+                const xq = Array.from({ length: 25 }, (_, i) => -3 + 0.25 * i);
+                DS2.pure = { name: 'Perfect parabola y = x² on [−3, 3]', x: xq, y: xq.map(v => v * v) };
+            })();
+
+            function randn() { const u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+            function getData2() {
+                const key = $('ds2').value;
+                if (key === 'gen') {
+                    const n = Math.min(1000, Math.max(5, +$('gn2').value || 40)), a = +$('ga').value, b = +$('gb').value, c = +$('gc').value, s = Math.max(0, +$('gs').value);
+                    const x = Array.from({ length: n }, () => 10 * Math.random());
+                    return { name: `Generated: n = ${n}, y = ${a} + ${b}x + ${c}x² + N(0, ${s}²)`, x, y: x.map(v => a + b * v + c * v * v + s * randn()) };
+                }
+                if (key === 'custom') {
+                    let lines = $('raw2').value.split(/\r?\n/).map(l => l.trim()).filter(l => l);
+                    if ($('hdr2').checked) lines = lines.slice(1);
+                    const pts = lines.map(l => l.split(/[,;\t ]+/).map(Number)).filter(p => p.length >= 2 && isFinite(p[0]) && isFinite(p[1]));
+                    return { name: `Custom data (${pts.length} points)`, x: pts.map(p => p[0]), y: pts.map(p => p[1]) };
+                }
+                return DS2[key];
+            }
+
+            function solve3(A, b) {                  // Gaussian elimination with partial pivoting
+                const M = A.map((r, i) => [...r, b[i]]);
+                for (let c = 0; c < 3; c++) {
+                    let p = c;
+                    for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+                    [M[c], M[p]] = [M[p], M[c]];
+                    for (let r = c + 1; r < 3; r++) { const f = M[r][c] / M[c][c]; for (let k = c; k <= 3; k++) M[r][k] -= f * M[c][k]; }
+                }
+                const sol = [0, 0, 0];
+                for (let i = 2; i >= 0; i--) { let s = M[i][3]; for (let j = i + 1; j < 3; j++) s -= M[i][j] * sol[j]; sol[i] = s / M[i][i]; }
+                return sol;
+            }
+
+            function fitAll(x, y) {
+                const n = x.length, m = mean(x), s = Math.sqrt(vari(x));
+                const u = x.map(v => (v - m) / s);
+                const Su = [0, 1, 2, 3, 4].map(j => u.reduce((t, v) => t + Math.pow(v, j), 0));
+                const Sy = [0, 1, 2].map(j => u.reduce((t, v, i) => t + y[i] * Math.pow(v, j), 0));
+                const [al, be, ga] = solve3([[Su[0], Su[1], Su[2]], [Su[1], Su[2], Su[3]], [Su[2], Su[3], Su[4]]], Sy);
+                const c = ga / (s * s), b = be / s - 2 * ga * m / (s * s), a = al - be * m / s + ga * m * m / (s * s);
+                const yq = u.map(v => al + be * v + ga * v * v);
+                const my = mean(y);
+                let Sxx = 0, Sxy = 0;
+                for (let i = 0; i < n; i++) { Sxx += (x[i] - m) ** 2; Sxy += (x[i] - m) * (y[i] - my); }
+                const b1 = Sxy / Sxx, a1 = my - b1 * m;
+                const yl = x.map(v => a1 + b1 * v);
+                const SST = y.reduce((t, v) => t + (v - my) ** 2, 0);
+                const SSEq = y.reduce((t, v, i) => t + (v - yq[i]) ** 2, 0), SSEl = y.reduce((t, v, i) => t + (v - yl[i]) ** 2, 0);
+                return { n, a, b, c, a1, b1, yq, yl, SST, SSEq, SSEl, mx: m, my };
+            }
+
+            function plot2(cv, x, y, F, mode) {
+                const ctx = cv.getContext('2d');
+                const W = cv.width, H = cv.height, L = 55, R = 15, T = 15, B = 32;
+                let x0 = Math.min(...x), x1 = Math.max(...x);
+                const xs = Array.from({ length: 201 }, (_, i) => x0 + (x1 - x0) * i / 200);
+                const ysAll = [...y, ...xs.map(v => F.a + F.b * v + F.c * v * v)];
+                let y0 = Math.min(...ysAll), y1 = Math.max(...ysAll);
+                const px = (x1 - x0) * 0.06 || 1, py = (y1 - y0) * 0.08 || 1;
+                x0 -= px; x1 += px; y0 -= py; y1 += py;
+                const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+                ctx.clearRect(0, 0, W, H);
+                ctx.font = '11px Arial'; ctx.fillStyle = '#6b5a8f'; ctx.strokeStyle = '#e9e1fb';
+                for (let k = 0; k <= 5; k++) {
+                    const xv = x0 + (x1 - x0) * k / 5, yv = y0 + (y1 - y0) * k / 5;
+                    ctx.beginPath(); ctx.moveTo(X(xv), T); ctx.lineTo(X(xv), H - B); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(L, Y(yv)); ctx.lineTo(W - R, Y(yv)); ctx.stroke();
+                    ctx.textAlign = 'center'; ctx.fillText(g(+xv.toPrecision(3)), X(xv), H - 15);
+                    ctx.textAlign = 'right'; ctx.fillText(g(+yv.toPrecision(3)), L - 6, Y(yv) + 4);
+                }
+                ctx.save(); ctx.beginPath(); ctx.rect(L, T, W - L - R, H - T - B); ctx.clip();
+                if (mode === 'quad') {
+                    ctx.strokeStyle = 'rgba(91,33,182,0.45)';
+                    x.forEach((xi, i) => { ctx.beginPath(); ctx.moveTo(X(xi), Y(y[i])); ctx.lineTo(X(xi), Y(F.a + F.b * xi + F.c * xi * xi)); ctx.stroke(); });
+                }
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(X(x0), Y(F.a1 + F.b1 * x0)); ctx.lineTo(X(x1), Y(F.a1 + F.b1 * x1)); ctx.stroke();
+                ctx.strokeStyle = '#5b21b6'; ctx.beginPath();
+                xs.forEach((v, i) => { const yv = F.a + F.b * v + F.c * v * v; if (i) ctx.lineTo(X(v), Y(yv)); else ctx.moveTo(X(v), Y(yv)); });
+                ctx.stroke(); ctx.lineWidth = 1;
+                ctx.fillStyle = '#0891b2';
+                x.forEach((xi, i) => { ctx.beginPath(); ctx.arc(X(xi), Y(y[i]), x.length > 200 ? 2 : 4, 0, 7); ctx.fill(); });
+                ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(F.mx), Y(F.my), 8, 0, 7); ctx.stroke();
+                ctx.restore();
+            }
+
+            function run2() {
+                const D = getData2();
+                if (!D || D.x.length < 4) { $('ds-info2').innerHTML = '<code>At least 4 points are needed.</code>'; return; }
+                const x = D.x, y = D.y;
+                if (new Set(x).size < 3) { $('ds-info2').innerHTML = '<code>At least 3 distinct values of x are needed.</code>'; return; }
+                const F = fitAll(x, y), n = F.n;
+                $('ds-info2').innerHTML = `<strong>${D.name}</strong>`;
+                plot2($('cv2'), x, y, F, $('resid2').value);
+
+                const R2l = 1 - F.SSEl / F.SST, R2q = 1 - F.SSEq / F.SST;
+                const adjL = 1 - (1 - R2l) * (n - 1) / (n - 2), adjQ = 1 - (1 - R2q) * (n - 1) / (n - 3);
+                const Fst = (F.SSEl - F.SSEq) / (F.SSEq / (n - 3)), df = n - 3;
+                const pF = F.SSEq < 1e-12 * F.SST ? 0 : betaCdf(df / (df + Fst), df / 2, 0.5);
+
+                table('t-fit', ['Model', 'Equation', 'SSE', 'R²', 'adjusted R²'], [
+                    ['Straight line', `ŷ = ${g(F.a1)} + ${g(F.b1)}·x`, g(F.SSEl), g(R2l), g(adjL)],
+                    ['Parabola', `ŷ = ${g(F.a)} + ${g(F.b)}·x + ${g(F.c)}·x²`, g(F.SSEq), g(R2q), g(adjQ)]
+                ]);
+
+                const x2 = x.map(v => v * v);
+                const r1 = corr(x, y), r2 = corr(x2, y), r12 = Math.abs(corr(x, x2)) < 1e-12 ? 0 : corr(x, x2);
+                const formula = (r1 * r1 + r2 * r2 - 2 * r1 * r2 * r12) / (1 - r12 * r12);
+                const rho = (r2 - r1 * r12) / Math.sqrt((1 - r1 * r1) * (1 - r12 * r12));
+                const incr = r1 * r1 + (1 - r1 * r1) * rho * rho;
+                const rQ = corr(y, F.yq) ** 2;
+
+                table('t-r2', ['Quantity', 'Value'], [
+                    ['r₁ = r(y, x);  r₁²  (= R² of the line)', `${g(r1)};  ${g(r1 * r1)}`],
+                    ['r₂ = r(y, x²);  r₂²', `${g(r2)};  ${g(r2 * r2)}`],
+                    ['r₁₂ = r(x, x²)', g(r12)],
+                    ['R² of the parabola (1 − SSE/SST)', g(R2q)],
+                    ['r(y, ŷ)²  (squared multiple correlation)', g(rQ)],
+                    ['(r₁² + r₂² − 2r₁r₂r₁₂)/(1 − r₁₂²)', g(formula)],
+                    ['r₁² + (1 − r₁²)ρ², with partial correlation ρ(y, x² | x)', `${g(incr)};  ρ = ${g(rho)}`],
+                    ['r₁² + r₂²  (equals R² only if r₁₂ = 0)', g(r1 * r1 + r2 * r2)],
+                    ['R² (parabola) − r₁²  (gain from the quadratic term)', g(R2q - r1 * r1)]
+                ]);
+
+                const sum = a => a.reduce((s, v) => s + v, 0);
+                const e = y.map((v, i) => v - F.a - F.b * x[i] - F.c * x2[i]);
+                table('t-chk', ['Check', 'Value'], [
+                    ['SST − (SSR + SSE) for the parabola', g(F.SST - (F.SST - F.SSEq) - F.SSEq)],
+                    ['residuals: Σe, Σx·e, Σx²·e (all ≈ 0)', `${g(sum(e))}, ${g(sum(e.map((v, i) => v * x[i])))}, ${g(sum(e.map((v, i) => v * x2[i])))}`],
+                    ['F test of the quadratic term (nested models): F, df = (1, n − 3)', `${g(Fst)}, df = (1, ${df})`],
+                    ['p-value of the F test (H₀: c = 0)', pF < 1e-4 ? pF.toExponential(2) : pF.toFixed(4)]
+                ]);
+
+                let msg = `The parabola raises R² from ${R2l.toFixed(4)} to ${R2q.toFixed(4)}. `;
+                if (Math.abs(rho) < 0.02) msg += 'The partial correlation of y and x² given x is practically zero, so R² of the parabola practically coincides with r₁² (the fitted quadratic coefficient is almost zero). ';
+                else msg += `The partial correlation ρ = ${rho.toFixed(3)} is not zero, so R² of the parabola is strictly larger than r₁² (they would coincide only if the quadratic coefficient were zero). `;
+                msg += Math.abs(r12) < 0.05 ? 'Here x and x² are almost uncorrelated, hence R² ≈ r₁² + r₂². ' : `Here r₁₂ = ${r12.toFixed(3)}, so the contributions of x and x² overlap and R² ≠ r₁² + r₂². `;
+                msg += pF < 0.05 ? 'The F test indicates that the quadratic term is significant.' : 'The F test does not show a significant improvement from the quadratic term (the adjusted R² also penalises the extra parameter).';
+                $('comment2').textContent = msg;
+            }
+
+            $('b-run2').onclick = run2;
+            $('ds2').onchange = run2;
+            $('resid2').onchange = run2;
+            run2();
+            checkCS();
+            $('b-sim').click();
+        </script>
+    </body>
+</html>
